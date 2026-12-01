@@ -12,6 +12,7 @@ import (
 
 	"github.com/golang/mock/gomock"
 	"github.com/rs/zerolog"
+	"github.com/snyk/cli-extension-dep-graph/v2/pkg/configkeys"
 	"github.com/snyk/error-catalog-golang-public/snyk"
 	"github.com/snyk/error-catalog-golang-public/snyk_errors"
 	"github.com/snyk/go-application-framework/pkg/analytics"
@@ -436,14 +437,14 @@ func TestGetDepGraph_disablesDotnetRuntimeResolutionWhenPreviouslyEnabled(t *tes
 	mockEngine.EXPECT().
 		InvokeWithConfig(gomock.Eq(sbomcreate.DepGraphWorkflowID), gomock.Any()).
 		DoAndReturn(func(_ workflow.Identifier, cfg configuration.Configuration) ([]workflow.Data, error) {
-			assert.False(t, cfg.GetBool("dotnet-runtime-resolution"), "dotnet-runtime-resolution should be disabled")
+			assert.False(t, cfg.GetBool(configkeys.DotnetRuntimeResolution), "dotnet-runtime-resolution should be disabled")
 			return []workflow.Data{newDepGraphData(t, depGraphData)}, nil
 		}).
 		Times(1)
 
 	mockLogger := zerolog.New(io.Discard)
 	mockConfig := configuration.New()
-	mockConfig.Set("dotnet-runtime-resolution", true)
+	mockConfig.Set(configkeys.DotnetRuntimeResolution, true)
 
 	mockICTX := mocks.NewMockInvocationContext(ctrl)
 	mockICTX.EXPECT().GetEngine().Return(mockEngine).AnyTimes()
@@ -463,7 +464,7 @@ func TestGetDepGraph_disablesDotnetRuntimeResolutionWhenNotPreviouslySet(t *test
 	mockEngine.EXPECT().
 		InvokeWithConfig(gomock.Eq(sbomcreate.DepGraphWorkflowID), gomock.Any()).
 		DoAndReturn(func(_ workflow.Identifier, cfg configuration.Configuration) ([]workflow.Data, error) {
-			assert.False(t, cfg.GetBool("dotnet-runtime-resolution"), "dotnet-runtime-resolution should be disabled")
+			assert.False(t, cfg.GetBool(configkeys.DotnetRuntimeResolution), "dotnet-runtime-resolution should be disabled")
 			return []workflow.Data{newDepGraphData(t, depGraphData)}, nil
 		}).
 		Times(1)
@@ -500,7 +501,7 @@ func TestGetDepGraph_includeComponentMetadata(t *testing.T) {
 			mockEngine.EXPECT().
 				InvokeWithConfig(gomock.Eq(sbomcreate.DepGraphWorkflowID), gomock.Any()).
 				DoAndReturn(func(_ workflow.Identifier, cfg configuration.Configuration) ([]workflow.Data, error) {
-					assert.Equal(t, tt.expectIncludeComponentMetadata, cfg.GetBool("include-component-metadata"), "include-component-metadata flag mismatch")
+					assert.Equal(t, tt.expectIncludeComponentMetadata, cfg.GetBool(configkeys.IncludeComponentMetadata), "include-component-metadata flag mismatch")
 					return []workflow.Data{newDepGraphData(t, depGraphData)}, nil
 				}).
 				Times(1)
@@ -564,8 +565,8 @@ func TestGetDepGraph_pruneEffectiveGraph(t *testing.T) {
 			mockEngine.EXPECT().
 				InvokeWithConfig(gomock.Eq(sbomcreate.DepGraphWorkflowID), gomock.Any()).
 				DoAndReturn(func(_ workflow.Identifier, cfg configuration.Configuration) ([]workflow.Data, error) {
-					assert.Equal(t, tt.expectEffectiveGraph, cfg.GetBool("effective-graph"), "effective-graph flag mismatch")
-					assert.Equal(t, tt.expectEffectiveGraphWithErrs, cfg.GetBool("effective-graph-with-errors"), "effective-graph-with-errors flag mismatch")
+					assert.Equal(t, tt.expectEffectiveGraph, cfg.GetBool(configkeys.EffectiveGraph), "effective-graph flag mismatch")
+					assert.Equal(t, tt.expectEffectiveGraphWithErrs, cfg.GetBool(configkeys.EffectiveGraphWithErrors), "effective-graph-with-errors flag mismatch")
 					return []workflow.Data{newDepGraphData(t, depGraphData)}, nil
 				}).
 				Times(1)
@@ -643,7 +644,7 @@ func TestGetDepGraph_uvSupport(t *testing.T) {
 			mockEngine.EXPECT().
 				InvokeWithConfig(gomock.Eq(sbomcreate.DepGraphWorkflowID), gomock.Any()).
 				DoAndReturn(func(_ workflow.Identifier, cfg configuration.Configuration) ([]workflow.Data, error) {
-					actualSBOMResolution := cfg.GetBool("use-sbom-resolution")
+					actualSBOMResolution := cfg.GetBool(configkeys.UseSBOMResolution)
 					// Verify that flag was passed into depgraph workflow as expected
 					assert.Equal(t, tt.expectSBOMResolution, actualSBOMResolution, "use-sbom-resolution flag should match expected value")
 					return []workflow.Data{newDepGraphData(t, depGraphData)}, nil
@@ -678,7 +679,7 @@ func TestGetDepGraph_keepsCallerGraphMode(t *testing.T) {
 	mockEngine.EXPECT().
 		InvokeWithConfig(gomock.Eq(sbomcreate.DepGraphWorkflowID), gomock.Any()).
 		DoAndReturn(func(_ workflow.Identifier, cfg configuration.Configuration) ([]workflow.Data, error) {
-			assert.True(t, cfg.GetBool("internal-keep-caller-graph-mode"))
+			assert.True(t, cfg.GetBool(configkeys.KeepCallerGraphMode))
 			return []workflow.Data{newDepGraphData(t, depGraphData)}, nil
 		}).
 		Times(1)
