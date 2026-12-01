@@ -667,9 +667,6 @@ func TestGetDepGraph_uvSupport(t *testing.T) {
 	}
 }
 
-// snyk sbom always asks the depgraph workflow to keep its graph flags for
-// legacy projects in SBOM resolution, so they get the same graph as on the
-// standard path (cli-extension-dep-graph SCAS-1054).
 func TestGetDepGraph_keepsCallerGraphMode(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	defer ctrl.Finish()
