@@ -111,6 +111,9 @@ func applyDepGraphConfig(depGraphConfig configuration.Configuration, logger *zer
 		}
 	}
 
+	// Keep the graph flags above for legacy projects in SBOM resolution.
+	depGraphConfig.Set("internal-keep-caller-graph-mode", true)
+
 	// Currently, we don't support dotnet runtime resolution for SBOMs.
 	// This will come in a future release.
 	depGraphConfig.Set("dotnet-runtime-resolution", false)
