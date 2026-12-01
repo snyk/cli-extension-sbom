@@ -112,10 +112,7 @@ func applyDepGraphConfig(depGraphConfig configuration.Configuration, logger *zer
 		}
 	}
 
-	// Legacy projects in the depgraph workflow's SBOM resolution otherwise get
-	// the pruned effective graph that `snyk test` needs. This keeps the graph
-	// flags set above, so they match the standard path. The standard path
-	// ignores the key.
+	// Keep the graph flags above for legacy projects in SBOM resolution.
 	depGraphConfig.Set(configkeys.KeepCallerGraphMode, true)
 
 	// Currently, we don't support dotnet runtime resolution for SBOMs.
