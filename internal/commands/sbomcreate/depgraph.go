@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 
 	"github.com/rs/zerolog"
+	"github.com/snyk/cli-extension-dep-graph/v2/pkg/configkeys"
 	"github.com/snyk/go-application-framework/pkg/configuration"
 	"github.com/snyk/go-application-framework/pkg/workflow"
 
@@ -90,12 +91,12 @@ func GetDepGraph(ictx workflow.InvocationContext) (*DepGraphResult, error) {
 // config used when invoking the depgraph workflow.
 func applyDepGraphConfig(depGraphConfig configuration.Configuration, logger *zerolog.Logger) error {
 	if depGraphConfig.GetBool(flags.FlagAllProjects) {
-		depGraphConfig.Set("fail-fast", true)
+		depGraphConfig.Set(configkeys.FailFast, true)
 	}
 
 	if depGraphConfig.GetBool(flags.FlagAllowIncompleteSBOM) {
-		depGraphConfig.Set("fail-fast", false)
-		depGraphConfig.Set("print-output-jsonl-with-errors", true)
+		depGraphConfig.Set(configkeys.FailFast, false)
+		depGraphConfig.Set(configkeys.PrintOutputJSONLWithErrors, true)
 	}
 
 	// When the user requests pruning (-p) and the prune-effective-graph feature flag is enabled,
@@ -105,21 +106,21 @@ func applyDepGraphConfig(depGraphConfig configuration.Configuration, logger *zer
 		depGraphConfig.GetBool(flags.FlagPruneRepeatedSubDependencies) {
 		if depGraphConfig.GetBool(flags.FlagAllowIncompleteSBOM) {
 			// Request the effective graph while preserving the allow-incomplete (partial-failure) behavior.
-			depGraphConfig.Set("effective-graph-with-errors", true)
+			depGraphConfig.Set(configkeys.EffectiveGraphWithErrors, true)
 		} else {
-			depGraphConfig.Set("effective-graph", true)
+			depGraphConfig.Set(configkeys.EffectiveGraph, true)
 		}
 	}
 
 	// Keep the graph flags above for legacy projects in SBOM resolution.
-	depGraphConfig.Set("internal-keep-caller-graph-mode", true)
+	depGraphConfig.Set(configkeys.KeepCallerGraphMode, true)
 
 	// Currently, we don't support dotnet runtime resolution for SBOMs.
 	// This will come in a future release.
-	depGraphConfig.Set("dotnet-runtime-resolution", false)
+	depGraphConfig.Set(configkeys.DotnetRuntimeResolution, false)
 
 	if depGraphConfig.GetBool(constants.FeatureFlagSbomIncludeComponentMetadata) {
-		depGraphConfig.Set("include-component-metadata", true)
+		depGraphConfig.Set(configkeys.IncludeComponentMetadata, true)
 	}
 
 	useSCAPlugins, err := shouldUseSCAPlugins(depGraphConfig, logger)
@@ -127,8 +128,8 @@ func applyDepGraphConfig(depGraphConfig configuration.Configuration, logger *zer
 		return err
 	}
 	if useSCAPlugins {
-		depGraphConfig.Set("use-sbom-resolution", true)
-		depGraphConfig.Set("force-single-graph", true)
+		depGraphConfig.Set(configkeys.UseSBOMResolution, true)
+		depGraphConfig.Set(configkeys.ForceSingleGraph, true)
 	}
 
 	return nil
