@@ -27,6 +27,18 @@ func TestGetSBOMCreateFlagSet_GradleRefreshDependenciesIsHidden(t *testing.T) {
 	assert.True(t, f.Hidden, "--gradle-refresh-dependencies must stay undocumented")
 }
 
+// cli-extension-dep-graph forwards the Swift build-folder opt-out to the legacy CLI
+// only when the value is in the configuration it is invoked with (SCAS-1092).
+func TestGetSBOMCreateFlagSet_SwiftCleanupBuildDirOptOut(t *testing.T) {
+	fs := GetSBOMCreateFlagSet()
+	require.NotNil(t, fs.Lookup(FlagSwiftCleanupBuildDir), "expected --swift-cleanup-build-dir on the sbom create flag set")
+	require.NoError(t, fs.Parse([]string{"--swift-cleanup-build-dir=false"}))
+
+	val, err := fs.GetString(FlagSwiftCleanupBuildDir)
+	require.NoError(t, err)
+	assert.Equal(t, "false", val)
+}
+
 func TestGetSBOMExportFlagSet(t *testing.T) {
 	flagSet := GetSBOMCreateFlagSet()
 
@@ -134,6 +146,11 @@ func TestGetSBOMExportFlagSet(t *testing.T) {
 			flagName: FlagMavenSkipWrapper,
 			isBool:   true,
 			expected: false,
+		},
+		{
+			flagName: FlagSwiftCleanupBuildDir,
+			isBool:   false,
+			expected: "",
 		},
 		{
 			flagName: FlagGoModuleLevel,

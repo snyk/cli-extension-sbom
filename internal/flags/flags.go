@@ -32,6 +32,7 @@ const (
 	FlagPythonSkipUnresolved         = "skip-unresolved"
 	FlagPythonPackageManager         = "package-manager"
 	FlagNPMStrictOutOfSync           = "strict-out-of-sync"
+	FlagSwiftCleanupBuildDir         = "swift-cleanup-build-dir"
 	FlagNugetAssetsProjectName       = "assets-project-name"
 	FlagNugetPkgsFolder              = "packages-folder"
 	FlagUnmanagedMaxDepth            = "max-depth"
@@ -97,6 +98,10 @@ func GetSBOMCreateFlagSet() *pflag.FlagSet {
 	_ = flagSet.MarkHidden(FlagGradleRefreshDependencies)
 	flagSet.Bool(FlagAllSubProjects, false, "Test all sub-projects in a multi-project build.")
 	flagSet.String(FlagNPMStrictOutOfSync, "true", "Prevent testing out-of-sync lockfiles.")
+	flagSet.String(FlagSwiftCleanupBuildDir, "", "Use --swift-cleanup-build-dir=false to keep the Swift .build folder in each package folder.")
+	if f := flagSet.Lookup(FlagSwiftCleanupBuildDir); f != nil {
+		f.NoOptDefVal = "true"
+	}
 	flagSet.Bool(FlagNugetAssetsProjectName, false,
 		"When you are monitoring a .NET project using NuGet PackageReference uses the project name in project.assets.json if found.")
 	flagSet.String(FlagNugetPkgsFolder, "", "Specify a custom path to the packages folder when using NuGet.")
