@@ -8,6 +8,7 @@ import (
 
 	"github.com/snyk/go-application-framework/pkg/configuration"
 	"github.com/snyk/go-application-framework/pkg/local_workflows/config_utils"
+	"github.com/snyk/go-application-framework/pkg/utils/git"
 	"github.com/snyk/go-application-framework/pkg/workflow"
 
 	"github.com/snyk/cli-extension-sbom/internal/cmd_exec"
@@ -79,6 +80,7 @@ func MonitorWorkflowWithDI(
 	if remoteRepoURL == "" {
 		remoteRepoURL = remoteRepoUrlGetter.GetRemoteOriginURL()
 	}
+	remoteRepoURL = git.StripSchemeCredentials(remoteRepoURL)
 
 	if filename == "" {
 		return nil, errFactory.NewMissingFilenameFlagError()

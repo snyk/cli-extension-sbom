@@ -155,6 +155,24 @@ func TestSBOMMonitor_RemoteRepoURL(t *testing.T) {
 			gitUrl:            "https://example.com/git-url",
 			expectedRemoteUrl: "https://example.com/flag-url",
 		},
+		{
+			testName:          "credentials are stripped from flag URL",
+			flagUrl:           withUserinfo("https://example.com/org/flag-url.git"),
+			gitUrl:            "",
+			expectedRemoteUrl: "https://example.com/org/flag-url.git",
+		},
+		{
+			testName:          "credentials are stripped from git URL",
+			flagUrl:           "",
+			gitUrl:            withUserinfo("https://example.com/org/git-url.git"),
+			expectedRemoteUrl: "https://example.com/org/git-url.git",
+		},
+		{
+			testName:          "SCP-style git URL is unchanged",
+			flagUrl:           "",
+			gitUrl:            "git@example.com:org/git-url.git",
+			expectedRemoteUrl: "git@example.com:org/git-url.git",
+		},
 	}
 
 	responses := []svcmocks.MockResponse{
@@ -187,11 +205,18 @@ func TestSBOMMonitor_RemoteRepoURL(t *testing.T) {
 			require.NoError(t, err)
 
 			assert.Contains(t, monitorDependenciesRequestBody, testCase.expectedRemoteUrl, "Request body should contain remote repo URL")
+			assert.NotContains(t, monitorDependenciesRequestBody, fakeUserinfo, "Request body should not contain userinfo")
 		})
 	}
 }
 
 // Helpers
+
+const fakeUserinfo = "user:value"
+
+func withUserinfo(rawURL string) string {
+	return strings.Replace(rawURL, "://", "://"+fakeUserinfo+"@", 1)
+}
 
 type GitStub struct {
 	remoteOriginURL string
