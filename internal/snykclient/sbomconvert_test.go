@@ -49,6 +49,19 @@ func Test_SBOMConvert(t *testing.T) {
 	assert.Equal(t, "This is a warning", warnResp[0].Msg)
 }
 
+func Test_SBOMConvert_OrgIDStaysInOnePathSegment(t *testing.T) {
+	response := mocks.NewMockResponse("application/json; charset=utf-8", []byte(`{"scanResults":[]}`), http.StatusOK)
+
+	mockHTTPClient := mocks.NewMockSBOMService(response, func(r *http.Request) {
+		assert.Equal(t, "/hidden/orgs/..%2F..%2Fother/sboms/convert?remote_repo_url=&version=2025-03-06", r.RequestURI)
+	})
+
+	client := snykclient.NewSnykClient(mockHTTPClient.Client(), mockHTTPClient.URL, "../../other")
+	_, _, err := client.SBOMConvert(context.Background(), errFactory, strings.NewReader(`{}`), "")
+
+	assert.NoError(t, err)
+}
+
 func Test_SBOMConvert_InvalidJSONReturned(t *testing.T) {
 	response := mocks.NewMockResponse(
 		"application/json; charset=utf-8",

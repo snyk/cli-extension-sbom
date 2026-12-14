@@ -80,7 +80,7 @@ func buildSBOMConvertAPIURL(apiBaseURL, apiVersion, orgID, remoteRepoURL string)
 		return nil, err
 	}
 
-	u = u.JoinPath("hidden", "orgs", orgID, "sboms", "convert")
+	u = u.JoinPath("hidden", "orgs", url.PathEscape(orgID), "sboms", "convert")
 
 	query := url.Values{
 		"version":         {apiVersion},
